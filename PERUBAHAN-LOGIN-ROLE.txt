@@ -1,0 +1,18 @@
+PERUBAHAN FRONTEND - LOGIN ADMIN DAN MAHASISWA
+
+Perubahan utama:
+1. Login admin tetap tersedia pada /login.
+2. Registrasi mahasiswa tersedia pada /akun-mahasiswa/daftar.
+3. Login mahasiswa tersedia pada /akun-mahasiswa/login.
+4. Login admin hanya menerima role super_admin, admin_prodi, admin_kemahasiswaan, admin_manajerial.
+5. Login mahasiswa hanya menerima role mahasiswa.
+6. Tombol Tambah Prestasi/Karya meminta mahasiswa login terlebih dahulu.
+7. AuthGuard membatasi area /admin untuk role admin.
+8. Token autentikasi tetap dikirim melalui auth interceptor.
+
+PENTING:
+- Backend harus berjalan pada http://localhost:8080.
+- Backend harus sudah memiliki endpoint POST /api/auth/register.
+- Backend harus mengizinkan POST /api/prestasi-karya hanya untuk role mahasiswa.
+- Jalankan npm install (jika dependencies belum terpasang), lalu npm run build dan npm start.
+- File ini belum berhasil diuji dengan ng build pada lingkungan pengemasan karena instalasi dependency Angular CLI tidak lengkap di lingkungan ini.
