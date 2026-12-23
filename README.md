@@ -1,27 +1,54 @@
-# AngularFrontend
+# Backend Portal Polinema
 
-This project was generated with [Angular CLI](https://github.com/angular/angular-cli) version 18.2.21.
+## Menjalankan aplikasi
+1. Pastikan PostgreSQL aktif dan database `portal_polinema` tersedia.
+2. Periksa kredensial database di `src/main/resources/application.properties`.
+3. Jalankan aplikasi dengan JDK 21 atau lebih baru (21/25/26 semuanya bisa):
+   - Windows: `mvnw.cmd spring-boot:run`
+   - Linux/macOS: `./mvnw spring-boot:run`
 
-## Development server
+## Akun demo login lokal
+Saat `app.bootstrap-admin.enabled=true`, aplikasi membuat akun demo jika email belum ada:
+- Email: `admin@polinema.ac.id`
+- Password: `Admin123!`
+- Role: `super_admin`
 
-Run `ng serve` for a dev server. Navigate to `http://localhost:4200/`. The application will automatically reload if you change any of the source files.
+Akun dibuat dengan BCrypt dan tidak dibuat ulang jika email sudah terdaftar.
+**Penting:** ini hanya untuk pengujian lokal. Ubah password dan set `app.bootstrap-admin.enabled=false` sebelum deployment.
 
-## Code scaffolding
+## Pengujian Login dan CRUD
+Buka `test.http` di VS Code dengan ekstensi REST Client.
+Jalankan request secara berurutan dari atas: Login, Read, Create, Read detail, Update, Delete.
+Token dan ID user baru diambil otomatis dari respons request sebelumnya.
 
-Run `ng generate component component-name` to generate a new component. You can also use `ng generate directive|pipe|service|class|guard|interface|enum|module`.
+## Catatan
+- Endpoint `/api/berita` pada kode saat ini hanya menyediakan GET, detail, slug, increment view, dan daftar approval request. Belum ada POST/PUT/DELETE Berita.
+- Untuk demonstrasi CRUD yang memang tersedia, file `test.http` menggunakan resource `/api/user`.
+- Field password pada entity `User` disembunyikan dari respons JSON.
 
-## Build
+## Langkah cepat (Windows)
+1. Install JDK 21+ dan PostgreSQL. Pastikan service PostgreSQL berjalan.
+2. Buat database: jalankan `create_database.sql` (atau `CREATE DATABASE portal_polinema;`).
+3. Jika user/password PostgreSQL bukan `postgres` / `12345678`, ubah di `application.properties`
+   atau set environment variable `DB_USERNAME` dan `DB_PASSWORD`.
+4. Double-klik `jalankan.bat` (atau `./jalankan.sh`). Tunggu tulisan `Started BackendApplication`
+   dan `Akun demo admin berhasil dibuat`. Jangan tutup jendela ini.
+5. Buka folder ini di VS Code, install ekstensi REST Client, buka `test.http`, klik **Send Request**
+   mulai dari request 1 (LOGIN) lalu berurutan sampai DELETE.
 
-Run `ng build` to build the project. The build artifacts will be stored in the `dist/` directory.
+## Jika muncul "connection was rejected"
+Backend belum jalan atau crash. Lihat jendela backend: error `5432` berarti PostgreSQL belum aktif,
+`password authentication failed` berarti password DB salah, `does not exist` berarti database belum dibuat.
 
-## Running unit tests
+## Catatan penting
+- Jalankan HANYA lewat `jalankan.bat` (atau `mvnw.cmd spring-boot:run`). Jangan pakai tombol Run di VS Code,
+  karena memakai compiler lain dan bisa menghasilkan hasil build yang tidak lengkap.
+- Startup pertama sekitar 30-60 detik. Tunggu sampai muncul `Started BackendApplication`.
+- Spring Boot 4 memakai Jackson 3; bean ObjectMapper (Jackson 2) untuk kode lama didaftarkan di
+  `config/JacksonCompatConfig.java`.
+- Log tersimpan di `log-backend.txt`.
 
-Run `ng test` to execute the unit tests via [Karma](https://karma-runner.github.io).
-
-## Running end-to-end tests
-
-Run `ng e2e` to execute the end-to-end tests via a platform of your choice. To use this command, you need to first add a package that implements end-to-end testing capabilities.
-
-## Further help
-
-To get more help on the Angular CLI use `ng help` or go check out the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+## CRUD Berita
+Endpoint `/api/berita`: GET (publik), POST, PUT `/{id}`, DELETE `/{id}` (wajib login).
+Body JSON: judul, deskripsi, kategori (Akademik/Kemahasiswaan/Umum), tanggal (yyyy-MM-dd), file (opsional).
+Tes lengkap ada di `test-berita.http`.
